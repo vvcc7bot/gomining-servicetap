@@ -1,5 +1,7 @@
 # GoMining ServiceTap
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/jdobbsclt)
+
 Automatically taps GoMining's daily "maintenance" (service) button for one or
 more accounts, so your maintenance-discount streak never lapses — even if
 your computer is off. Runs on GitHub Actions (free tier is plenty). Also
@@ -18,13 +20,17 @@ switch that alternates your daily reward between TH and GOMINING (see
   works once and then fails for good.
 - A session that truly dies fails the run and GitHub emails you
 
-**Why it runs multiple times a night:** the discount resets on a fixed UTC
+**Why it's scheduled many times a day:** the discount resets on a fixed UTC
 calendar-day boundary (00:00 UTC), not a rolling 24 hours from your last
 click ([GoMining's FAQ](https://help.nft.gomining.com/faq/maintenance-fees-and-discounts)).
 Missing a whole UTC day resets the entire streak, not just that day.
-GitHub's scheduler is best-effort and can skip a slot, so several
-independent attempts a night meaningfully cut the odds of missing one
-entirely.
+GitHub's scheduler is best-effort and can skip slots (even a whole
+night's worth), so there are seven attempts overnight plus three daytime
+catch-ups (about 7am, 11am and 3pm US Eastern in winter, an hour later in
+summer). A catch-up stops straight away if the day is already tapped.
+This lowers the odds of a missed day but can't rule one out. If you use
+reward settings, a day rescued only by a catch-up may change your reward
+choice too late for that morning's payout.
 
 ## One-time setup
 
@@ -285,16 +291,19 @@ never your Secrets.
 
 ## If a run fails
 
-Each account gets 3 attempts per run, and several runs fire each night,
-so a one-off hiccup usually resolves itself silently. GitHub only emails
-you when the **last run of the night** fails and no run has tapped
-successfully yet that day (or straight away for a dead session). Earlier
+Each account gets 3 attempts per run, and several runs are scheduled each
+day, so a one-off hiccup usually resolves itself silently. GitHub only
+emails you when the **day's final catch-up** (or a run you start by hand)
+fails and no run has tapped successfully yet that day, or sooner for a
+dead session. Earlier
 failures show as a yellow warning on a green run: nothing to do. Check
 the log:
 
 - **"session expired"**: that account's session is dead. Fix: recapture
   cookies. Set up with the wizard? Sign in again — it goes straight to a
-  "refresh your login" screen, no re-forking. Otherwise: step 3 above.
+  "refresh your login" screen, no re-forking. A copy kept in a
+  GitHub organization you administer works too: pick it from the list, and grant that
+  organization access if GitHub asks. Otherwise: step 3 above.
   GoMining invalidates sessions on their end sometimes; this is expected
   occasionally, not a bug.
 - **"session expired" right after enabling 2FA** (on GoMining or the
